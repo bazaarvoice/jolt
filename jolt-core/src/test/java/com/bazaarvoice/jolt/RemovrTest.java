@@ -31,6 +31,7 @@ public class RemovrTest {
             {"boundaryConditions"},
             {"removrWithWildcardSupport"},
             {"multiStarSupport"},
+            {"multiStarLineTerminators"},
             {"starDoublePathElementBoundaryConditions"},
             // Array tests
             {"array_canPassThruNestedArrays"},

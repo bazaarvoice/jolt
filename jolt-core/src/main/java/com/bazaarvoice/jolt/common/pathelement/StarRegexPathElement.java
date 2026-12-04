@@ -54,9 +54,14 @@ public class StarRegexPathElement extends BasePathElement implements StarPathEle
 
             See http://docs.oracle.com/javase/tutorial/essential/regex/quant.html
               Differences Among Greedy, Reluctant, and Possessive Quantifiers section
+
+            DOTALL is set because "." skips line terminators by default, and a json
+             key is free to contain them.  The single and double "*" elements match
+             with plain String operations, so they already treat those characters
+             like any other.
         */
 
-        return Pattern.compile( regex);
+        return Pattern.compile( regex, Pattern.DOTALL );
     }
 
     // Metachars to escape .^$|*+?()[{\ in a regex
@@ -119,14 +124,14 @@ public class StarRegexPathElement extends BasePathElement implements StarPathEle
 
         Matcher matcher = pattern.matcher( literal );
 
-        return matcher.find();
+        return matcher.matches();
     }
 
     @Override
     public MatchedElement match( String dataKey, WalkedPath walkedPath ) {
 
         Matcher matcher = pattern.matcher( dataKey );
-        if ( ! matcher.find() ) {
+        if ( ! matcher.matches() ) {
             return null;
         }
 

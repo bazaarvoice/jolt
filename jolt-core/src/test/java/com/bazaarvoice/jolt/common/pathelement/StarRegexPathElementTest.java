@@ -29,6 +29,8 @@ public class StarRegexPathElementTest {
                 {"easy facet usage",              "terms--config--*--*--cdv", "terms--config--Expertise--12345--cdv",       "Expertise", "12345"},
                 {"degenerate ProductId in facet", "terms--config--*--*--cdv", "terms--config--Expertise--12345--6789--cdv", "Expertise", "12345--6789"},
                 {"multi metachar test",           "rating.$.*.*",               "rating.$.marlin$.test.",                   "marlin$",   "test."},
+                {"newline inside a star",         "rating-*-*",               "rating-tuna\nfish-marlin",                   "tuna\nfish", "marlin"},
+                {"trailing newline",              "rating-*-*",               "rating-tuna-marlin\n",                       "tuna",      "marlin\n"},
         };
     }
 
@@ -59,5 +61,23 @@ public class StarRegexPathElementTest {
         Assert.assertNull( multiMetacharStarpathelement.match( "rating-capGrp1-capGrp2", null ) );
         Assert.assertNull( multiMetacharStarpathelement.match( "rating-$capGrp1-capGrp2", null ) );
         Assert.assertNotNull(multiMetacharStarpathelement.match( "rating-$-capGrp1-capGrp2",null) );
+    }
+
+    @Test
+    public void lineTerminatorIsJustACharacterTest() {
+
+        // The single and double "*" elements match with String startsWith / endsWith / indexOf,
+        //  so a line terminator is just another character to them.  This one has to agree.
+        StarPathElement star = new StarRegexPathElement( "tag-*-*-*" );
+
+        Assert.assertTrue( star.stringMatch( "tag-a\nb-c-d" ) );
+        Assert.assertTrue( star.stringMatch( "tag-a\rb-c-d" ) );
+        Assert.assertTrue( star.stringMatch( "tag-a-b-c\n" ) );
+
+        // A literal suffix in the spec is still the end of the key.
+        StarPathElement suffixStar = new StarRegexPathElement( "tag-*-*-*-cdv" );
+
+        Assert.assertTrue( suffixStar.stringMatch( "tag-a-b-c-cdv" ) );
+        Assert.assertFalse( suffixStar.stringMatch( "tag-a-b-c-cdv\n" ) );
     }
 }
