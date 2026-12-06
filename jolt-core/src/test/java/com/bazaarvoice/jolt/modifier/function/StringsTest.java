@@ -18,11 +18,15 @@ package com.bazaarvoice.jolt.modifier.function;
 
 import com.bazaarvoice.jolt.common.Optional;
 import org.testng.annotations.DataProvider;
+import org.testng.annotations.Test;
 
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
+
+import static org.testng.Assert.assertEquals;
 
 @SuppressWarnings("deprecated")
 public class StringsTest extends AbstractTester {
@@ -51,5 +55,35 @@ public class StringsTest extends AbstractTester {
     testCases.add( new Object[] {"split-regex2-token-string", SPLIT, new Object[] {"\\s+", "test TEST  Test    TeSt"}, Optional.of( Arrays.asList("test", "TEST", "Test", "TeSt") )} );
 
     return testCases.iterator();
+  }
+
+  /**
+   * The Turkish and Azeri locales case-map the ASCII letters 'i' and 'I' to the dotless
+   * and dotted forms outside ASCII, and so do a handful of other locales for other
+   * characters.  toLower / toUpper are normalizing functions, so their output has to be
+   * the same regardless of the default locale of the JVM running the transform.
+   */
+  @Test
+  public void caseFunctionsAreLocaleIndependent() {
+
+    Function toLower = new Strings.toLowerCase();
+    Function toUpper = new Strings.toUpperCase();
+
+    List<Locale> locales = Arrays.asList(
+        new Locale( "tr", "TR" ), new Locale( "az", "AZ" ), new Locale( "lt", "LT" ) );
+
+    Locale originalDefault = Locale.getDefault();
+    try {
+      for ( Locale locale : locales ) {
+
+        Locale.setDefault( locale );
+
+        assertEquals( toLower.apply( "Admin-Id" ), Optional.of( (Object) "admin-id" ), "toLower under " + locale );
+        assertEquals( toUpper.apply( "Admin-Id" ), Optional.of( (Object) "ADMIN-ID" ), "toUpper under " + locale );
+      }
+    }
+    finally {
+      Locale.setDefault( originalDefault );
+    }
   }
 }
