@@ -1,0 +1,18 @@
+{
+    "input": {
+        "TAG-Bob-grp1$ge":"",
+        "TAG-Bob\nBob-grp1$ge":"",
+        "TAG-Bob-grp1\rgrp1$ge":"",
+        "TAG-Bob-grp1$ge\n":"",
+        "KEEP-Bob-grp1$ge":""
+    },
+
+
+    "spec": {
+        "TAG-*-*$*":""
+    },
+
+    "expected": {
+        "KEEP-Bob-grp1$ge":""
+    }
+}
