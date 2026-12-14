@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -165,7 +164,7 @@ public class RemovrCompositeSpec extends RemovrSpec {
 
                 Map<String,Object> subInputMap = (Map<String,Object>) subInput;
 
-                List<String> keysToRemove = new LinkedList<>();
+                Set<String> keysToRemove = new HashSet<>();
 
                 for(RemovrSpec childSpec : children) {
                     keysToRemove.addAll( childSpec.applyToMap( subInputMap ) );
