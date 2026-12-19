@@ -29,6 +29,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -235,17 +236,17 @@ public class JsonUtilImpl implements JsonUtil {
     @Deprecated
     @Override
     public <T> T jsonTo( String json, TypeReference<T> typeRef ) {
-        return streamToType( new ByteArrayInputStream( json.getBytes() ), typeRef );
+        return streamToType( new ByteArrayInputStream( json.getBytes( StandardCharsets.UTF_8 ) ), typeRef );
     }
 
     @Override
     public <T> T stringToType( String json, TypeReference<T> typeRef ) {
-        return streamToType( new ByteArrayInputStream( json.getBytes() ), typeRef );
+        return streamToType( new ByteArrayInputStream( json.getBytes( StandardCharsets.UTF_8 ) ), typeRef );
     }
 
     @Override
     public <T> T stringToType( String json, Class<T> aClass ) {
-        return streamToType( new ByteArrayInputStream( json.getBytes() ), aClass );
+        return streamToType( new ByteArrayInputStream( json.getBytes( StandardCharsets.UTF_8 ) ), aClass );
     }
 
     @Override

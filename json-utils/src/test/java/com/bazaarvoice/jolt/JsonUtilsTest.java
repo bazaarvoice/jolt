@@ -16,6 +16,7 @@
 package com.bazaarvoice.jolt;
 
 import com.beust.jcommander.internal.Sets;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
@@ -211,6 +212,26 @@ public class JsonUtilsTest {
     public void navigator(Object expected, Object[] path) throws Exception {
         Object actual = JsonUtils.navigate(jsonSource, path);
         Assert.assertEquals(actual, expected);
+    }
+
+    /**
+     * JSON is UTF-8 on the wire, so the String based entry points have to encode as UTF-8
+     *  no matter what the JVM's default charset happens to be.
+     */
+    @Test
+    public void stringEntryPointsDecodeAsUtf8() {
+
+        // U+00DC is representable in the common single byte charsets, U+6771 and U+4EAC are not.
+        Map expected = ImmutableMap.builder()
+                .put( "umlaut", "\u00dcber" )
+                .put( "cjk", "\u6771\u4eac" )
+                .build();
+
+        String json = "{ \"umlaut\" : \"\u00dcber\", \"cjk\" : \"\u6771\u4eac\" }";
+
+        Assert.assertEquals( JsonUtils.stringToType( json, Map.class ), expected );
+        Assert.assertEquals( JsonUtils.stringToType( json, new TypeReference<Map<String, Object>>() {} ), expected );
+        Assert.assertEquals( JsonUtils.javason( "{ 'umlaut' : '\u00dcber', 'cjk' : '\u6771\u4eac' }" ), expected );
     }
 
 }

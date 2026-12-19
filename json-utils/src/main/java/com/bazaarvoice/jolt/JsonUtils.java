@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -97,7 +98,7 @@ public class JsonUtils {
 
         String json = javason.replace( '\'', '"' );
 
-        return jsonToMap( new ByteArrayInputStream( json.getBytes() ) );
+        return jsonToMap( new ByteArrayInputStream( json.getBytes( StandardCharsets.UTF_8 ) ) );
     }
 
     public static JsonUtil getDefaultJsonUtil() {
