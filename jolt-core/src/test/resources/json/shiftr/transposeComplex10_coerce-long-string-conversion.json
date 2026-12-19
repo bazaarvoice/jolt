@@ -1,0 +1,52 @@
+{
+    "input": {
+        "data" : {
+            "clientIdStuff" : {
+                // a clientId that does not fit in an int
+                "clientId": 4294967296
+            },
+            "clientNameStuff" : {
+                "clientName": "Acme"
+            }
+        },
+
+        "clients" : {
+            "Acme" : {
+                "clientId": "Acme",
+                "index" : 0
+            },
+            "Axe" : {
+                "clientId": "AXE",
+
+                // the idea here is that an index that does not fit in an int can not be
+                // an array index, so it gets ignored just like a negative index does
+                "index" : 4294967296
+            }
+        }
+    },
+
+    "spec": {
+        "data" : {
+            "clientNameStuff" : {
+                // coerce the number 4294967296 into a String "4294967296", and use that
+                // as part of the output path
+                "clientName" : "data.@(2,clientIdStuff.clientId).clientName"
+            }
+        },
+
+        "clients" : {
+            "*": {
+                "clientId": "clientIdArray[@(1,index)]"
+            }
+        }
+    },
+
+    "expected": {
+        "data" : {
+            "4294967296": {
+                "clientName": "Acme"
+            }
+        },
+        "clientIdArray" : [ "Acme" ]
+    }
+}

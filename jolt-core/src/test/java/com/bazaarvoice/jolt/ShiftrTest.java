@@ -77,6 +77,7 @@ public class ShiftrTest {
             {"transposeComplex7_coerce-int-string-conversion"},
             {"transposeComplex8_coerce-boolean-string-conversion"},
             {"transposeComplex9_lookup_an_array_index"},
+            {"transposeComplex10_coerce-long-string-conversion"},
             {"transposeInverseMap1"},
             {"transposeInverseMap2"},
             {"transposeLHS1"},
