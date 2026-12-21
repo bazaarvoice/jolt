@@ -23,6 +23,8 @@ import com.bazaarvoice.jolt.common.tree.WalkedPath;
 import com.bazaarvoice.jolt.exception.SpecException;
 import com.bazaarvoice.jolt.utils.StringTools;
 
+import java.math.BigInteger;
+
 /**
  * This PathElement is used by Shiftr to Transpose data.
  *
@@ -214,9 +216,15 @@ public class TransposePathElement extends BasePathElement implements MatchablePa
 
             // Coerce a number into a String
             if ( data instanceof Number ) {
-                // the idea here being we are looking for an array index value
-                int val = ((Number) data).intValue();
-                return Integer.toString( val );
+                // the idea here being we are looking for an array index value, but this
+                //  String is also used as an output map key, so the whole value has to
+                //  survive the conversion.  Narrowing to an int rewrites anything larger,
+                //  which lands the data under the wrong key or at the wrong array index.
+                if ( data instanceof BigInteger ) {
+                    return data.toString();
+                }
+
+                return Long.toString( ( (Number) data ).longValue() );
             }
 
             // Coerce a boolean into a String
