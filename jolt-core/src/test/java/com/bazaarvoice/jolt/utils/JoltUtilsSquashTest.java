@@ -24,6 +24,7 @@ import org.testng.annotations.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -65,6 +66,23 @@ public class JoltUtilsSquashTest {
         }
     }
 
+
+    /**
+     * A document whose values are all null marks every key for removal, which is the case
+     * where Map.keySet().removeAll( List ) scans the list once per key.  This finishes in
+     * milliseconds now, and took the better part of a minute before.
+     */
+    @Test(timeOut = 15000L)
+    public void squashNullsInAnAllNullMapIsNotQuadraticTest() {
+        Map<String,Object> actual = new LinkedHashMap<>();
+        for ( int index = 0; index < 100000; index++ ) {
+            actual.put( "key" + index, null );
+        }
+
+        Objects.squashNulls( actual );
+
+        Assert.assertTrue( actual.isEmpty(), "every null valued key should have been squashed" );
+    }
 
     @Test
     public void recursivelySquashNullsTest()

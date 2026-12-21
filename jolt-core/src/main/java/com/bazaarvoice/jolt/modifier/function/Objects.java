@@ -18,7 +18,6 @@ package com.bazaarvoice.jolt.modifier.function;
 
 import com.bazaarvoice.jolt.common.Optional;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -182,14 +181,7 @@ public class Objects {
         else if ( input instanceof Map ) {
             Map<String,Object> inputMap = (Map<String,Object>) input;
 
-            List<String> keysToNuke = new ArrayList<>();
-            for (Map.Entry<String,Object> entry : inputMap.entrySet()) {
-                if ( entry.getValue() == null ) {
-                    keysToNuke.add( entry.getKey() );
-                }
-            }
-
-            inputMap.keySet().removeAll( keysToNuke );
+            inputMap.values().removeIf( java.util.Objects::isNull );
         }
     }
 

@@ -16,10 +16,12 @@
 package com.bazaarvoice.jolt;
 
 import com.bazaarvoice.jolt.exception.SpecException;
+import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class RemovrTest {
@@ -55,6 +57,27 @@ public class RemovrTest {
         Object actual = removr.transform( input );
 
         JoltTestUtil.runDiffy( "failed case " + testPath, expected, actual );
+    }
+
+    /**
+     * A "*" leaf marks every key of the matched map for removal, which is the case where
+     * Map.keySet().removeAll( List ) scans the list once per key.  This finishes in
+     * milliseconds now, and took the better part of a minute before.
+     */
+    @Test(timeOut = 15000L)
+    public void removeEveryKeyOfALargeMapIsNotQuadratic() {
+
+        Map<String, Object> payload = new LinkedHashMap<>();
+        for ( int index = 0; index < 100000; index++ ) {
+            payload.put( "key" + index, "value" );
+        }
+
+        Map<String, Object> input = new LinkedHashMap<>();
+        input.put( "payload", payload );
+
+        new Removr( JsonUtils.javason( "{ 'payload' : { '*' : '' } }" ) ).transform( input );
+
+        Assert.assertTrue( payload.isEmpty(), "every key under payload should have been removed" );
     }
 
     @DataProvider
