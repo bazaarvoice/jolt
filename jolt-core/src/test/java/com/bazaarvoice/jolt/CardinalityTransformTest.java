@@ -62,6 +62,15 @@ public class CardinalityTransformTest {
         new CardinalityTransform( spec );
     }
 
+    @Test(expectedExceptions=SpecException.class, expectedExceptionsMessageRegExp = ".*Invalid Cardinality type : null.*input.*")
+    public void testNullCardinalitySpecValue() {
+        Map<String, Object> spec = new HashMap<String, Object>();
+        spec.put( "input", null );
+
+        // Should throw a SpecException that names the invalid rule, not a NullPointerException
+        new CardinalityTransform( spec );
+    }
+
     @Test
     public void testArrayCardinalityOne() throws IOException {
         // The above tests cover cardinality on elements that are Lists, this test covers elements that are arrays
