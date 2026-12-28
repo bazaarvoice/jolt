@@ -41,9 +41,8 @@ public class StarRegexPathElement extends BasePathElement implements StarPathEle
 
     private static Pattern makePattern( String key ) {
 
-        // "rating-*-*"  ->  "^rating-(.+?)-(.+?)$"   aka the '*' must match something in a non-greedy way
+        // "rating-*-*"  ->  "^rating-(?>(.+?)-)(.+?)$"   aka the '*' must match something in a non-greedy way
         key = escapeMetacharsIfAny(key);
-        String regex = "^" + key.replace("*", "(.+?)")  + "$";
 
         /*
             wtf does "(.+?)" mean
@@ -56,7 +55,30 @@ public class StarRegexPathElement extends BasePathElement implements StarPathEle
               Differences Among Greedy, Reluctant, and Possessive Quantifiers section
         */
 
-        return Pattern.compile( regex);
+        /*
+            Each '*' is paired with the literal that follows it inside an atomic group "(?>...)", so
+             the matcher keeps the first position where that literal turns up instead of coming back
+             to try every later one when a subsequent part of the key fails to match.
+
+            That first position is the one the reluctant quantifier settles on anyway, and matching a
+             '*' against less of the key only leaves more of it for the literals still to come, so no
+             key that used to match stops matching and the captured groups are unchanged.
+
+            The last '*' keeps its reluctant quantifier, because "$" already pins the literal after it
+             to a single position.
+        */
+        String[] literals = key.split( "\\*", -1 );
+
+        StringBuilder regex = new StringBuilder( "^" ).append( literals[0] );
+        for ( int index = 1; index < literals.length - 1; index++ ) {
+            regex.append( "(?>(.+?)" ).append( literals[index] ).append( ")" );
+        }
+        if ( literals.length > 1 ) {
+            regex.append( "(.+?)" ).append( literals[literals.length - 1] );
+        }
+        regex.append( "$" );
+
+        return Pattern.compile( regex.toString() );
     }
 
     // Metachars to escape .^$|*+?()[{\ in a regex
