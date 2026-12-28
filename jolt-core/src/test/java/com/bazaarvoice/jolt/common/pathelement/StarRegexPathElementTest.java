@@ -60,4 +60,33 @@ public class StarRegexPathElementTest {
         Assert.assertNull( multiMetacharStarpathelement.match( "rating-$capGrp1-capGrp2", null ) );
         Assert.assertNotNull(multiMetacharStarpathelement.match( "rating-$-capGrp1-capGrp2",null) );
     }
+
+    /**
+     * A key made only of the separator the spec uses gives every '*' a lot of positions to choose
+     *  from, which used to make the matcher walk every combination of them before giving up.
+     *
+     * The timeOut is three orders of magnitude above what this costs now, and the unbounded version
+     *  needs minutes for a key this size.
+     */
+    @Test( timeOut = 10000L )
+    public void doesNotBacktrackOverEverySeparatorTest() {
+
+        StarPathElement star = new StarRegexPathElement( "*-*-*-id" );
+
+        StringBuilder separatorsOnly = new StringBuilder();
+        for ( int index = 0; index < 4096; index++ ) {
+            separatorsOnly.append( '-' );
+        }
+
+        Assert.assertNull( star.match( separatorsOnly.toString(), null ) );
+
+        // the same shape of key, but ending in the literal the spec asks for, still matches
+        MatchedElement lpe = star.match( separatorsOnly + "tuna-marlin-id", null );
+
+        Assert.assertNotNull( lpe );
+        Assert.assertEquals( 4, lpe.getSubKeyCount() );
+        Assert.assertEquals( "-", lpe.getSubKeyRef( 1 ) );
+        Assert.assertEquals( "-", lpe.getSubKeyRef( 2 ) );
+        Assert.assertEquals( separatorsOnly.substring( 4 ) + "tuna-marlin", lpe.getSubKeyRef( 3 ) );
+    }
 }
