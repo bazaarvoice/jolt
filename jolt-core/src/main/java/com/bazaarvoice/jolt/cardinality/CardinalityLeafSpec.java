@@ -43,11 +43,14 @@ public class CardinalityLeafSpec extends CardinalitySpec {
     public CardinalityLeafSpec( String rawKey, Object rhs ) {
         super( rawKey );
 
+        if ( rhs == null ) {
+            throw new SpecException( "Invalid Cardinality type : null" );
+        }
         try {
             cardinalityRelationship = CardinalityRelationship.valueOf( rhs.toString() );
         }
         catch( Exception e ) {
-            throw new SpecException( "Invalid Cardinality type :" + rhs.toString(), e );
+            throw new SpecException( "Invalid Cardinality type :" + rhs, e );
         }
     }
 
