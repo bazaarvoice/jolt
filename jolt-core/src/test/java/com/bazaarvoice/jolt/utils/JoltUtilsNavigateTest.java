@@ -122,6 +122,13 @@ public class JoltUtilsNavigateTest {
         Assert.fail( "Should have thrown an Exception" );
     }
 
+    // "a.b" holds four entries, so index 4 is one past the end of the list
+    @Test( expectedExceptions = UnsupportedOperationException.class )
+    public void navigateStrictThrowsOnIndexEqualToListSize() {
+        Object actual = navigateStrict(jsonSource, "a", "b", 4);
+        Assert.fail( "Should have thrown an Exception" );
+    }
+
 
     @DataProvider (parallel = true)
     public Object[][] navigateOrDefault_testCases() {

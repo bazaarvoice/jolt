@@ -173,7 +173,7 @@ public class JoltUtils {
                 List destList = (List) destination;
                 int pathInt = (Integer) path;
 
-                if ( pathInt < 0 || pathInt > destList.size() ) {
+                if ( pathInt < 0 || pathInt >= destList.size() ) {
                     throw new UnsupportedOperationException( "path '" + path + "' is negative or outside the range of the list");
                 }
 
